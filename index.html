@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单词卡 · Anki 式单词学习</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>单词卡</h1>
+    <p>Anki 式间隔重复 · 多词表 · 英中释义与例句 · 全部数据离线可用，进度保存在本浏览器</p>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="learn" class="active">学习</button>
+    <button data-view="browse">词表</button>
+    <button data-view="stats">统计</button>
+    <button data-view="settings">设置</button>
+  </nav>
+
+  <!-- 学习 -->
+  <section class="view active" id="view-learn">
+    <div class="card">
+      <h2>今日</h2>
+      <div class="today">
+        <div class="stat"><b id="t-due">–</b><span>待复习</span></div>
+        <div class="stat"><b id="t-new">–</b><span>可学新词</span></div>
+        <div class="stat"><b id="t-learned">–</b><span>已学单词</span></div>
+      </div>
+      <p class="muted" style="margin:12px 0 0">先复习到期的卡片，再按每日上限学新词。点下面词表卡片可勾选本次要学的词表。</p>
+    </div>
+    <div class="card">
+      <h2>词表</h2>
+      <div class="deck-grid" id="deck-grid"></div>
+      <div style="margin-top:16px">
+        <button class="btn primary big" id="btn-start">开始学习</button>
+      </div>
+      <p class="small" style="margin:10px 0 0">自定义词表在「词表」页创建，创建后也会出现在这里。</p>
+    </div>
+  </section>
+
+  <!-- 学习进行中 -->
+  <section class="view" id="view-study">
+    <div class="card flash" id="flash-card"></div>
+    <div style="text-align:center">
+      <button class="btn" id="btn-end">结束学习</button>
+    </div>
+  </section>
+
+  <!-- 词表浏览 -->
+  <section class="view" id="view-browse">
+    <div class="card">
+      <div class="toolbar">
+        <select id="browse-deck"></select>
+        <input type="search" id="browse-q" placeholder="搜索单词 / 中文释义…">
+        <select id="browse-filter">
+          <option value="all">全部状态</option>
+          <option value="new">新词</option>
+          <option value="learning">学习中</option>
+          <option value="review">已掌握（复习中）</option>
+          <option value="relearning">重学中</option>
+        </select>
+      </div>
+      <div id="browse-list"></div>
+      <div style="text-align:center;margin-top:8px">
+        <button class="btn" id="browse-more">显示更多</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>自定义词表</h3>
+      <div class="form-row"><label>词表名称</label><input id="new-deck-name" placeholder="例如：我的生词本"></div>
+      <div class="form-row"><label>简介（可选）</label><input id="new-deck-desc" placeholder="例如：阅读时摘的生词"></div>
+      <button class="btn" id="btn-create-deck">新建词表</button>
+      <div id="custom-decks" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- 统计 -->
+  <section class="view" id="view-stats">
+    <div class="card">
+      <h2>学习统计</h2>
+      <div class="stat-grid">
+        <div class="stat"><b id="s-streak">–</b><span>连续学习天数</span></div>
+        <div class="stat"><b id="s-total">–</b><span>累计复习次数</span></div>
+        <div class="stat"><b id="s-retention">–</b><span>保持率</span></div>
+        <div class="stat"><b id="s-learned">–</b><span>已学单词</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>未来 7 天复习量预测</h2>
+      <div class="forecast" id="forecast"></div>
+      <p class="small">按当前每张卡片的下次复习时间统计。</p>
+    </div>
+    <div class="card">
+      <h2>各词表进度</h2>
+      <div id="deck-progress"></div>
+    </div>
+  </section>
+
+  <!-- 设置 -->
+  <section class="view" id="view-settings">
+    <div class="card">
+      <h2>学习设置</h2>
+      <div class="form-row">
+        <label>每日新词上限</label>
+        <input type="number" id="set-daily-new" min="1" max="200" step="1">
+      </div>
+      <button class="btn primary" id="btn-save-settings">保存设置</button>
+    </div>
+    <div class="card">
+      <h2>数据与进度</h2>
+      <p class="muted">学习进度只保存在当前浏览器（localStorage）。换浏览器或清除网站数据后，进度会丢失；词表数据不受影响。</p>
+      <button class="btn danger" id="btn-reset">重置全部学习进度</button>
+    </div>
+    <div class="card">
+      <h2>数据来源与署名</h2>
+      <p class="muted">
+        词典数据来自 <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">ECDICT</a>（MIT 协议），含音标、词性、中文释义与英语释义，按考试标签与柯林斯星级生成词表。<br>
+        例句来自 <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a>（以 CC BY 2.0 FR 发布），仅用于中考、高考、四级、六级、考研、雅思六个基础词表；托福、GRE 与日常高频词表暂无例句。例句经质检过滤与繁体转简体处理，仍可能有个别错误，仅供学习参考。<br>
+        本应用为独立静态版本，双击 index.html 即可使用，也可部署于 GitHub Pages 等静态托管。
+      </p>
+    </div>
+  </section>
+
+  <footer class="attrib">
+    词典：ECDICT（MIT）· 例句：Tatoeba（CC BY 2.0 FR，tatoeba.org）· 算法：SM-2 式间隔重复
+  </footer>
+</div>
+
+<div class="modal-back" id="modal-back">
+  <div class="modal" id="modal"></div>
+</div>
+<div id="toast"></div>
+
+<script src="data/words.js"></script>
+<script src="data/decks.js"></script>
+<script src="data/examples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
